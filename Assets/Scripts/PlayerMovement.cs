@@ -1,0 +1,56 @@
+using UnityEngine;
+
+[RequireComponent(typeof(CharacterController))]
+public sealed class PlayerMovement : MonoBehaviour
+{
+    [SerializeField] private Transform movementReference;
+    [SerializeField, Min(0f)] private float moveSpeed = 5.5f;
+    [SerializeField, Min(0f)] private float turnSpeed = 720f;
+    [SerializeField, Min(0f)] private float jumpHeight = 2f;
+    [SerializeField, Min(0.01f)] private float gravity = 22f;
+
+    private CharacterController controller;
+    private float verticalSpeed;
+
+    private void Awake()
+    {
+        controller = GetComponent<CharacterController>();
+    }
+
+    private void Update()
+    {
+        var input = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
+        Move(input, Input.GetButtonDown("Jump"), Time.deltaTime);
+    }
+
+    private void Move(Vector2 input, bool jumpPressed, float deltaTime)
+    {
+        input = Vector2.ClampMagnitude(input, 1f);
+        Vector3 forward = movementReference != null
+            ? Vector3.ProjectOnPlane(movementReference.forward, Vector3.up)
+            : Vector3.forward;
+
+        if (forward.sqrMagnitude < 0.0001f)
+            forward = Vector3.forward;
+
+        forward.Normalize();
+        Vector3 right = Vector3.Cross(Vector3.up, forward);
+        Vector3 moveDirection = right * input.x + forward * input.y;
+
+        if (moveDirection.sqrMagnitude > 0.0001f)
+        {
+            Quaternion targetRotation = Quaternion.LookRotation(moveDirection);
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, turnSpeed * deltaTime);
+        }
+
+        if (controller.isGrounded && verticalSpeed <= 0f)
+            verticalSpeed = jumpPressed ? Mathf.Sqrt(2f * gravity * jumpHeight) : -2f;
+
+        verticalSpeed -= gravity * deltaTime;
+        Vector3 velocity = moveDirection * moveSpeed + Vector3.up * verticalSpeed;
+        CollisionFlags hits = controller.Move(velocity * deltaTime);
+
+        if ((hits & CollisionFlags.Above) != 0 && verticalSpeed > 0f)
+            verticalSpeed = 0f;
+    }
+}
