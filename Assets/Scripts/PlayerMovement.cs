@@ -7,6 +7,7 @@ public sealed class PlayerMovement : MonoBehaviour
     [SerializeField, Min(0f)] private float moveSpeed = 5.5f;
     [SerializeField, Min(0f)] private float turnSpeed = 720f;
     [SerializeField, Min(0f)] private float jumpHeight = 2f;
+    [SerializeField, Min(0f)] private float coyoteTime = 0.12f;
     [SerializeField, Min(0.01f)] private float gravity = 22f;
 
     [SerializeField] private Animator animator;
@@ -17,6 +18,7 @@ public sealed class PlayerMovement : MonoBehaviour
 
     private CharacterController controller;
     private float verticalSpeed;
+    private float coyoteTimeRemaining;
 
     private void Awake()
     {
@@ -49,10 +51,19 @@ public sealed class PlayerMovement : MonoBehaviour
             transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, turnSpeed * deltaTime);
         }
 
-        bool canJump = controller.isGrounded && verticalSpeed <= 0f;
-        bool jumpStarted = canJump && jumpPressed;
-        if (canJump)
-            verticalSpeed = jumpStarted ? Mathf.Sqrt(2f * gravity * jumpHeight) : -2f;
+        bool grounded = controller.isGrounded && verticalSpeed <= 0f;
+        coyoteTimeRemaining = grounded ? coyoteTime : Mathf.Max(0f, coyoteTimeRemaining - deltaTime);
+
+        bool jumpStarted = jumpPressed && (grounded || coyoteTimeRemaining > 0f);
+        if (jumpStarted)
+        {
+            verticalSpeed = Mathf.Sqrt(2f * gravity * jumpHeight);
+            coyoteTimeRemaining = 0f;
+        }
+        else if (grounded)
+        {
+            verticalSpeed = -2f;
+        }
 
         verticalSpeed -= gravity * deltaTime;
         Vector3 velocity = moveDirection * moveSpeed + Vector3.up * verticalSpeed;
