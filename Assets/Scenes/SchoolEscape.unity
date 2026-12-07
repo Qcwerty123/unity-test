@@ -1508,6 +1508,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 8d7ed06403ff019428616295fdfa283e, type: 3}
   m_PrefabInstance: {fileID: 659030605}
   m_PrefabAsset: {fileID: 0}
+--- !u!95 &659030607 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: 8d7ed06403ff019428616295fdfa283e, type: 3}
+  m_PrefabInstance: {fileID: 659030605}
+  m_PrefabAsset: {fileID: 0}
 --- !u!64 &660371970
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -2186,6 +2191,7 @@ MonoBehaviour:
   turnSpeed: 720
   jumpHeight: 2
   gravity: 22
+  animator: {fileID: 659030607}
 --- !u!143 &1334221688
 CharacterController:
   m_ObjectHideFlags: 0
@@ -2837,11 +2843,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: c9ff998d776f1b94a813fe3430f3e997, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.19
+      value: 0.0923
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: c9ff998d776f1b94a813fe3430f3e997, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.14
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: c9ff998d776f1b94a813fe3430f3e997, type: 3}
       propertyPath: m_LocalPosition.z

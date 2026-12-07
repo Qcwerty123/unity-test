@@ -51,5 +51,6 @@
         "temp/": true,
         "Temp/": true
     },
-    "dotnet.defaultSolution": "Test_Se7en.sln"
+    "dotnet.defaultSolution": "Test_Se7en.sln",
+    "dotnet.preferCSharpExtension": true
 }

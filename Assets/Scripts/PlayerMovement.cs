@@ -9,6 +9,12 @@ public sealed class PlayerMovement : MonoBehaviour
     [SerializeField, Min(0f)] private float jumpHeight = 2f;
     [SerializeField, Min(0.01f)] private float gravity = 22f;
 
+    [SerializeField] private Animator animator;
+
+    private static readonly int SpeedId = Animator.StringToHash("Speed");
+    private static readonly int GroundedId = Animator.StringToHash("Grounded");
+    private static readonly int JumpId = Animator.StringToHash("Jump");
+
     private CharacterController controller;
     private float verticalSpeed;
 
@@ -43,8 +49,10 @@ public sealed class PlayerMovement : MonoBehaviour
             transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, turnSpeed * deltaTime);
         }
 
-        if (controller.isGrounded && verticalSpeed <= 0f)
-            verticalSpeed = jumpPressed ? Mathf.Sqrt(2f * gravity * jumpHeight) : -2f;
+        bool canJump = controller.isGrounded && verticalSpeed <= 0f;
+        bool jumpStarted = canJump && jumpPressed;
+        if (canJump)
+            verticalSpeed = jumpStarted ? Mathf.Sqrt(2f * gravity * jumpHeight) : -2f;
 
         verticalSpeed -= gravity * deltaTime;
         Vector3 velocity = moveDirection * moveSpeed + Vector3.up * verticalSpeed;
@@ -52,5 +60,16 @@ public sealed class PlayerMovement : MonoBehaviour
 
         if ((hits & CollisionFlags.Above) != 0 && verticalSpeed > 0f)
             verticalSpeed = 0f;
+
+        if (animator != null)
+        {
+            Vector3 actualVelocity = controller.velocity;
+            actualVelocity.y = 0f;
+            animator.SetFloat(SpeedId, actualVelocity.magnitude, 0.08f, deltaTime);
+            animator.SetBool(GroundedId, controller.isGrounded);
+
+            if (jumpStarted)
+                animator.SetTrigger(JumpId);
+        }
     }
 }
