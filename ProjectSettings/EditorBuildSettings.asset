@@ -4,5 +4,8 @@
 EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
-  m_Scenes: []
+  m_Scenes:
+  - enabled: 1
+    path: Assets/Scenes/SchoolEscape.unity
+    guid: 26acabc6ef9de2e43a4e68d87651a6c2
   m_configObjects: {}

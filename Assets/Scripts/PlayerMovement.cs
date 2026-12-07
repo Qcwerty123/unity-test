@@ -19,6 +19,14 @@ public sealed class PlayerMovement : MonoBehaviour
     private CharacterController controller;
     private float verticalSpeed;
     private float coyoteTimeRemaining;
+    private bool inputLocked;
+
+    public bool IsGrounded => controller.isGrounded && verticalSpeed <= 0f;
+
+    public void LockInput()
+    {
+        inputLocked = true;
+    }
 
     private void Awake()
     {
@@ -27,8 +35,10 @@ public sealed class PlayerMovement : MonoBehaviour
 
     private void Update()
     {
-        var input = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
-        Move(input, Input.GetButtonDown("Jump"), Time.deltaTime);
+        Vector2 input = inputLocked
+            ? Vector2.zero
+            : new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
+        Move(input, !inputLocked && Input.GetButtonDown("Jump"), Time.deltaTime);
     }
 
     private void Move(Vector2 input, bool jumpPressed, float deltaTime)
@@ -51,7 +61,7 @@ public sealed class PlayerMovement : MonoBehaviour
             transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, turnSpeed * deltaTime);
         }
 
-        bool grounded = controller.isGrounded && verticalSpeed <= 0f;
+        bool grounded = IsGrounded;
         coyoteTimeRemaining = grounded ? coyoteTime : Mathf.Max(0f, coyoteTimeRemaining - deltaTime);
 
         bool jumpStarted = jumpPressed && (grounded || coyoteTimeRemaining > 0f);

@@ -5,6 +5,7 @@ using UnityEngine;
 public sealed class VentDoor : Interactable
 {
     [SerializeField] private Transform panel;
+    [SerializeField] private AudioSource openingSound;
     [SerializeField, Min(0.1f)] private float liftDistance = 3f;
     [SerializeField, Min(0.05f)] private float openDuration = 0.45f;
 
@@ -26,6 +27,9 @@ public sealed class VentDoor : Interactable
             return false;
 
         openingOrOpen = true;
+        if (openingSound != null)
+            openingSound.Play();
+
         StartCoroutine(Open());
         return true;
     }

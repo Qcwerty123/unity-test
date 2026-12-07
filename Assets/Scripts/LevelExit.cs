@@ -5,7 +5,6 @@ public sealed class LevelExit : MonoBehaviour
 {
     [SerializeField] private PlatformSwitch platformSwitch;
     [SerializeField] private VentDoor finalDoor;
-    [SerializeField] private GameObject completionMessage;
 
     private bool completed;
 
@@ -16,21 +15,11 @@ public sealed class LevelExit : MonoBehaviour
 
         if (!other.TryGetComponent(out CharacterController character) ||
             !character.isGrounded ||
-            !other.TryGetComponent(out PlayerMovement movement) ||
-            !movement.isActiveAndEnabled)
+            !other.TryGetComponent(out PlayerLife life))
             return;
 
         Vector3 fromExit = character.bounds.center - transform.position;
-        if (Vector3.Dot(fromExit, transform.forward) < 0f)
-            return;
-
-        completed = true;
-        movement.enabled = false;
-
-        if (other.TryGetComponent(out PlayerInteraction interaction))
-            interaction.enabled = false;
-
-        movement.GetComponentInChildren<Animator>().SetFloat("Speed", 0f);
-        completionMessage.SetActive(true);
+        if (Vector3.Dot(fromExit, transform.forward) >= 0f)
+            completed = life.TryComplete();
     }
 }

@@ -5,6 +5,8 @@ using UnityEngine;
 public sealed class PlatformSwitch : Interactable
 {
     [SerializeField] private MeshCollider[] platforms = Array.Empty<MeshCollider>();
+    [SerializeField] private GameObject readyMarker;
+    [SerializeField] private AudioSource deploymentSound;
     [SerializeField, Min(0.1f)] private float retractDistance = 1.85f;
     [SerializeField, Min(0.05f)] private float deployDuration = 0.6f;
 
@@ -46,6 +48,11 @@ public sealed class PlatformSwitch : Interactable
             return false;
 
         activated = true;
+        if (readyMarker != null)
+            readyMarker.SetActive(false);
+        if (deploymentSound != null)
+            deploymentSound.Play();
+
         StartCoroutine(Deploy());
         return true;
     }
